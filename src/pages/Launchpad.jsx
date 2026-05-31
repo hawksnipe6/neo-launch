@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { projects, launchpadWeeks } from '../data'
-import { TabBar, ProjectCard, listContainer, listItem, pageVariants } from '../ui'
+import { TabBar, ProjectCard, Hr, listContainer, listItem, pageVariants } from '../ui'
 
 const TABS = ['This Week', 'Winners', 'Upcoming', 'Hall of Fame']
 
@@ -16,51 +16,33 @@ export default function Launchpad() {
       animate="animate"
       exit="exit"
     >
+      {/* Header — flat */}
       <div className="px-4 pt-14 pb-3" style={{ background: 'var(--bg)' }}>
-        <div className="flex items-start justify-between mb-1">
+        <div className="flex items-end justify-between">
           <div>
-            <motion.h1
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="font-bold text-[22px] tracking-tight"
-              style={{ color: 'var(--text)', letterSpacing: '-0.02em' }}
-            >
-              Launchpad
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.06 }}
-              className="text-[13px] mt-0.5"
-              style={{ color: 'var(--text-3)' }}
-            >
-              Best ideas of the week, ranked by the community
-            </motion.p>
+            <p style={{ fontWeight: 700, fontSize: 22, color: 'var(--text)', letterSpacing: '-0.02em' }}>Launchpad</p>
+            <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2 }}>Best ideas of the week, ranked by the community</p>
           </div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1, type: 'spring', stiffness: 500 }}
-            className="text-right"
+          <span
+            style={{
+              fontSize: 10, fontWeight: 700, letterSpacing: '0.06em',
+              color: 'var(--green)', textTransform: 'uppercase',
+            }}
           >
-            <span
-              className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: 'var(--green-dim)', color: 'var(--green)' }}
-            >
-              🟢 LIVE
-            </span>
-            <p className="text-[11px] mt-1" style={{ color: 'var(--text-3)' }}>Ends Friday</p>
-          </motion.div>
+            🟢 LIVE
+          </span>
         </div>
       </div>
 
       <TabBar tabs={TABS} active={tab} onChange={setTab} />
 
       <div className="page-scroll overflow-y-auto">
-        {tab === 'This Week'    && <ThisWeek />}
-        {tab === 'Winners'      && <Winners />}
-        {tab === 'Upcoming'     && <Upcoming />}
-        {tab === 'Hall of Fame' && <HallOfFame />}
+        <AnimatePresence mode="wait">
+          {tab === 'This Week'    && <ThisWeek    key="tw" />}
+          {tab === 'Winners'      && <Winners     key="win" />}
+          {tab === 'Upcoming'     && <Upcoming    key="up" />}
+          {tab === 'Hall of Fame' && <HallOfFame  key="hof" />}
+        </AnimatePresence>
       </div>
     </motion.div>
   )
@@ -69,59 +51,56 @@ export default function Launchpad() {
 function ThisWeek() {
   const week = launchpadWeeks[0]
   return (
-    <motion.div
-      className="p-4 space-y-4"
-      variants={listContainer}
-      initial="hidden"
-      animate="show"
-    >
-      {/* Banner */}
-      <motion.div
-        variants={listItem}
-        className="p-4 rounded-[18px]"
-        style={{ background: 'var(--accent-dim)', border: '1px solid rgba(249,115,22,.22)' }}
-      >
-        <p className="font-semibold text-[13px]" style={{ color: 'var(--accent)' }}>
-          🚀 {week.weekLabel}
-        </p>
-        <p className="text-[12px] mt-0.5 mb-3" style={{ color: 'var(--text-3)' }}>
-          {week.entries.length} projects competing · Ranked by engagement
-        </p>
-        <div className="flex gap-4 text-[12px]" style={{ color: 'var(--text-3)' }}>
-          <span style={{ color: 'var(--accent)' }}>▲ Upvotes</span>
-          <span style={{ color: 'var(--yellow)' }}>⬙ Saves</span>
-          <span>✦ Comments</span>
-          <span>👥 Follows</span>
+    <motion.div variants={listContainer} initial="hidden" animate="show">
+      {/* Week meta — inline, no panel */}
+      <motion.div variants={listItem} className="px-4 pt-4 pb-3 flex items-center gap-3">
+        <div>
+          <p style={{ fontWeight: 600, fontSize: 13, color: 'var(--text)' }}>{week.weekLabel}</p>
+          <div className="flex gap-4 mt-1">
+            <span style={{ fontSize: 11, color: 'var(--accent)' }}>▲ Upvotes</span>
+            <span style={{ fontSize: 11, color: 'var(--yellow)' }}>⬙ Saves</span>
+            <span style={{ fontSize: 11, color: 'var(--text-3)' }}>✦ Comments</span>
+          </div>
         </div>
       </motion.div>
+      <Hr />
 
-      {week.entries.map((entry, i) => {
-        const project = projects.find(p => p.id === entry.projectId)
-        if (!project) return null
-        return (
-          <motion.div key={entry.projectId} variants={listItem}>
-            {entry.rank === 1 && (
-              <div className="flex items-center gap-2 mb-2">
-                <span style={{ color: 'var(--yellow)', fontSize: 14 }}>🏆</span>
-                <span className="font-semibold text-[12px]" style={{ color: 'var(--yellow)' }}>Current Leader</span>
-                <span className="ml-auto text-[12px]" style={{ color: 'var(--text-3)' }}>
-                  {entry.score.toLocaleString()} pts
-                </span>
-              </div>
-            )}
-            <ProjectCard project={project} rank={entry.rank} index={i} />
-          </motion.div>
-        )
-      })}
+      <div className="px-4 pt-3 space-y-3">
+        {week.entries.map((entry, i) => {
+          const project = projects.find(p => p.id === entry.projectId)
+          if (!project) return null
+          return (
+            <motion.div key={entry.projectId} variants={listItem}>
+              {entry.rank === 1 && (
+                <div className="flex items-center gap-2 mb-2">
+                  <span style={{ color: 'var(--yellow)', fontSize: 13 }}>🏆</span>
+                  <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--yellow)' }}>Current Leader</span>
+                  <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--text-3)' }}>
+                    {entry.score.toLocaleString()} pts
+                  </span>
+                </div>
+              )}
+              <ProjectCard project={project} rank={entry.rank} index={i} />
+            </motion.div>
+          )
+        })}
+      </div>
 
-      <motion.button
-        variants={listItem}
-        whileTap={{ scale: 0.96 }}
-        className="w-full py-4 rounded-[18px] font-semibold text-[14px]"
-        style={{ border: '1px solid rgba(249,115,22,.3)', color: 'var(--accent)' }}
-      >
-        🚀 Submit Your Project
-      </motion.button>
+      {/* Submit — inline text button, no panel */}
+      <motion.div variants={listItem} className="px-4 py-5">
+        <Hr className="mb-4" />
+        <motion.button
+          whileTap={{ scale: 0.96 }}
+          className="w-full"
+          style={{
+            height: 48, borderRadius: 999, fontSize: 14, fontWeight: 600,
+            border: '1px solid rgba(249,115,22,.25)', color: 'var(--accent)',
+            background: 'none', cursor: 'pointer',
+          }}
+        >
+          🚀 Submit Your Project
+        </motion.button>
+      </motion.div>
     </motion.div>
   )
 }
@@ -129,31 +108,23 @@ function ThisWeek() {
 function Winners() {
   const past = launchpadWeeks.filter(w => w.status === 'completed')
   return (
-    <motion.div
-      className="p-4 space-y-5"
-      variants={listContainer}
-      initial="hidden"
-      animate="show"
-    >
+    <motion.div variants={listContainer} initial="hidden" animate="show">
       {past.map(week => {
         const winner = projects.find(p => p.id === week.winnerId)
         if (!winner) return null
         return (
-          <motion.div key={week.weekId} variants={listItem}>
-            <div className="flex items-center gap-2 mb-3">
-              <span style={{ color: 'var(--yellow)' }}>🏆</span>
-              <span className="font-semibold text-[14px]" style={{ color: 'var(--text)' }}>{week.weekLabel}</span>
+          <div key={week.weekId}>
+            <motion.div variants={listItem} className="px-4 pt-4 pb-2 flex items-center gap-2">
+              <span style={{ color: 'var(--yellow)', fontSize: 14 }}>🏆</span>
+              <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>{week.weekLabel}</span>
+              <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: 'var(--yellow)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Winner</span>
+            </motion.div>
+            <div className="px-4">
+              <motion.div variants={listItem}>
+                <ProjectCard project={winner} index={0} />
+              </motion.div>
             </div>
-            <div className="relative">
-              <ProjectCard project={winner} index={0} />
-              <div
-                className="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full"
-                style={{ background: 'var(--yellow)', color: '#000' }}
-              >
-                WINNER
-              </div>
-            </div>
-          </motion.div>
+          </div>
         )
       })}
     </motion.div>
@@ -161,53 +132,46 @@ function Winners() {
 }
 
 function Upcoming() {
+  const steps = [
+    { day: 'Mon', label: 'Submissions open' },
+    { day: 'Tue–Thu', label: 'Voting & engagement' },
+    { day: 'Fri', label: 'Winners announced' },
+    { day: 'Weekend', label: 'Featured interviews' },
+  ]
   return (
-    <motion.div
-      className="p-4 space-y-4"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      <div className="p-5 rounded-[20px] text-center" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-        <motion.span
-          animate={{ y: [0, -4, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="text-[36px] block mb-3"
-        >
-          📅
-        </motion.span>
-        <p className="font-semibold text-[15px]" style={{ color: 'var(--text)' }}>Week 25 opens Monday</p>
-        <p className="text-[13px] mt-1.5 leading-relaxed" style={{ color: 'var(--text-3)' }}>
-          Submit early for best chance of visibility. Projects reviewed over the weekend.
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+      <div className="px-4 py-5">
+        <p style={{ fontWeight: 600, fontSize: 15, color: 'var(--text)' }}>Week 25 opens Monday</p>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 6, lineHeight: 1.6 }}>
+          Submit early for best visibility. Projects are reviewed over the weekend.
         </p>
-        <motion.button
-          whileTap={{ scale: 0.93 }}
-          className="mt-4 w-full font-semibold text-[14px] py-3.5 rounded-full"
-          style={{ background: 'var(--accent)', color: '#fff', boxShadow: '0 4px 18px var(--accent-glow)' }}
-        >
-          Submit for Next Week
-        </motion.button>
+        <div className="mt-5">
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            style={{
+              width: '100%', height: 50, borderRadius: 999, fontSize: 14, fontWeight: 600,
+              background: 'var(--accent)', color: '#fff',
+              boxShadow: '0 4px 18px var(--accent-glow)', border: 'none', cursor: 'pointer',
+            }}
+          >
+            Submit for Next Week
+          </motion.button>
+        </div>
       </div>
 
-      <div className="p-4 rounded-[18px]" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-        <p className="font-semibold text-[14px] mb-3" style={{ color: 'var(--text)' }}>How Launchpad works</p>
-        {[
-          { day: 'Mon', label: 'Submissions open' },
-          { day: 'Tue–Thu', label: 'Voting & engagement' },
-          { day: 'Fri', label: 'Winners announced' },
-          { day: 'Weekend', label: 'Featured interviews' },
-        ].map((item, i) => (
-          <motion.div
-            key={item.day}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.07 }}
-            className="flex items-center gap-3 mb-2"
-          >
-            <span className="w-16 text-[11px] font-semibold flex-shrink-0" style={{ color: 'var(--accent)' }}>{item.day}</span>
-            <span className="text-[13px]" style={{ color: 'var(--text-2)' }}>{item.label}</span>
-          </motion.div>
-        ))}
-      </div>
+      <Hr className="mx-4" />
+      <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', letterSpacing: '0.06em', textTransform: 'uppercase', padding: '16px 16px 6px' }}>
+        How It Works
+      </p>
+      {steps.map((item, i) => (
+        <div key={item.day}>
+          <div className="flex items-center gap-4 px-4 py-3">
+            <span style={{ width: 60, fontSize: 11, fontWeight: 600, color: 'var(--accent)', flexShrink: 0 }}>{item.day}</span>
+            <span style={{ fontSize: 13, color: 'var(--text-2)' }}>{item.label}</span>
+          </div>
+          {i < steps.length - 1 && <Hr className="mx-4" />}
+        </div>
+      ))}
     </motion.div>
   )
 }
@@ -215,29 +179,22 @@ function Upcoming() {
 function HallOfFame() {
   const top = [...projects].sort((a, b) => b.interestScore - a.interestScore).slice(0, 4)
   return (
-    <motion.div
-      className="p-4 space-y-4"
-      variants={listContainer}
-      initial="hidden"
-      animate="show"
-    >
-      <motion.div variants={listItem} className="flex items-center gap-2">
-        <span className="text-[20px]">🌟</span>
-        <p className="text-[13px]" style={{ color: 'var(--text-3)' }}>All-time highest-performing projects</p>
-      </motion.div>
-      {top.map((p, i) => (
-        <motion.div key={p.id} variants={listItem} className="relative">
-          <ProjectCard project={p} rank={i + 1} index={i} />
-          {i === 0 && (
-            <div
-              className="absolute top-3 right-3 text-[10px] font-bold px-2 py-0.5 rounded-full"
-              style={{ background: 'var(--yellow)', color: '#000' }}
-            >
-              ALL TIME #1
-            </div>
-          )}
-        </motion.div>
-      ))}
+    <motion.div variants={listContainer} initial="hidden" animate="show">
+      <motion.p
+        variants={listItem}
+        className="px-4 pt-4 pb-2"
+        style={{ fontSize: 12, color: 'var(--text-3)' }}
+      >
+        🌟 All-time highest-performing projects on NEO
+      </motion.p>
+      <Hr />
+      <div className="px-4 pt-3 space-y-3">
+        {top.map((p, i) => (
+          <motion.div key={p.id} variants={listItem}>
+            <ProjectCard project={p} rank={i + 1} index={i} />
+          </motion.div>
+        ))}
+      </div>
     </motion.div>
   )
 }

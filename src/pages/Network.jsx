@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { creators } from '../data'
-import { TabBar, CreatorCard, listContainer, listItem, pageVariants } from '../ui'
+import { TabBar, CreatorRow, Hr, listContainer, pageVariants } from '../ui'
 
 const TABS = ['Creators', 'Collaborators', 'Investors', 'Mentors']
 
@@ -14,13 +14,14 @@ const typeFilter = {
 }
 
 export default function Network() {
-  const [tab, setTab] = useState('Creators')
+  const [tab, setTab]     = useState('Creators')
   const [query, setQuery] = useState('')
 
   const list = creators
     .filter(typeFilter[tab] || (() => true))
     .filter(c =>
-      !query || c.name.toLowerCase().includes(query.toLowerCase()) ||
+      !query ||
+      c.name.toLowerCase().includes(query.toLowerCase()) ||
       c.role.toLowerCase().includes(query.toLowerCase())
     )
 
@@ -32,41 +33,24 @@ export default function Network() {
       animate="animate"
       exit="exit"
     >
+      {/* Header — flat */}
       <div className="px-4 pt-14 pb-3" style={{ background: 'var(--bg)' }}>
-        <motion.h1
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="font-bold text-[22px] tracking-tight"
-          style={{ color: 'var(--text)', letterSpacing: '-0.02em' }}
-        >
-          Network
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06 }}
-          className="text-[13px] mt-0.5 mb-4"
-          style={{ color: 'var(--text-3)' }}
-        >
+        <p style={{ fontWeight: 700, fontSize: 22, color: 'var(--text)', letterSpacing: '-0.02em' }}>Network</p>
+        <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2, marginBottom: 14 }}>
           Find people building things worth building
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex items-center gap-2 rounded-[14px] px-3 py-2.5"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
-        >
-          <Search size={15} style={{ color: 'var(--text-3)' }} />
+        {/* Search — borderless, underline only */}
+        <div className="flex items-center gap-2" style={{ borderBottom: '1px solid var(--hairline)', paddingBottom: 10 }}>
+          <Search size={14} style={{ color: 'var(--text-3)' }} />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search people..."
-            className="flex-1 text-[14px] bg-transparent outline-none"
-            style={{ color: 'var(--text)' }}
+            placeholder="Search people…"
+            className="flex-1 bg-transparent outline-none"
+            style={{ fontSize: 14, color: 'var(--text)' }}
           />
-        </motion.div>
+        </div>
       </div>
 
       <TabBar tabs={TABS} active={tab} onChange={setTab} />
@@ -75,40 +59,30 @@ export default function Network() {
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}
-            className="p-4 space-y-3"
             variants={listContainer}
             initial="hidden"
             animate="show"
           >
-            {/* Contextual banner */}
+            {/* Contextual note — inline, no panel */}
             {tab === 'Collaborators' && (
-              <motion.div
-                variants={listItem}
-                className="p-3.5 rounded-[16px]"
-                style={{ background: 'var(--accent-dim)', border: '1px solid rgba(249,115,22,.22)' }}
-              >
-                <p className="font-semibold text-[13px]" style={{ color: 'var(--accent)' }}>🤝 Open Roles Available</p>
-                <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>12 projects looking for collaborators this week</p>
-              </motion.div>
+              <p className="px-4 pt-4 pb-2" style={{ fontSize: 12, color: 'var(--accent)' }}>
+                🤝 12 active projects looking for collaborators this week
+              </p>
             )}
             {tab === 'Investors' && (
-              <motion.div
-                variants={listItem}
-                className="p-3.5 rounded-[16px]"
-                style={{ background: 'rgba(245,194,49,.08)', border: '1px solid rgba(245,194,49,.22)' }}
-              >
-                <p className="font-semibold text-[13px]" style={{ color: 'var(--yellow)' }}>📈 Investor Activity</p>
-                <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>3 investors browsing hardware projects right now</p>
-              </motion.div>
+              <p className="px-4 pt-4 pb-2" style={{ fontSize: 12, color: 'var(--yellow)' }}>
+                📈 3 investors browsing hardware projects right now
+              </p>
             )}
+            {(tab === 'Collaborators' || tab === 'Investors') && <Hr className="mx-4" />}
 
             {list.length === 0 ? (
-              <motion.div variants={listItem} className="py-14 flex flex-col items-center text-center px-6">
-                <span className="text-[36px] mb-3">🔍</span>
-                <p className="text-[14px]" style={{ color: 'var(--text-3)' }}>No results found</p>
-              </motion.div>
+              <div className="py-14 flex flex-col items-center text-center px-6">
+                <span style={{ fontSize: 36, marginBottom: 12 }}>🔍</span>
+                <p style={{ fontSize: 14, color: 'var(--text-3)' }}>No results found</p>
+              </div>
             ) : (
-              list.map(c => <CreatorCard key={c.id} creator={c} />)
+              list.map(c => <CreatorRow key={c.id} creator={c} />)
             )}
           </motion.div>
         </AnimatePresence>

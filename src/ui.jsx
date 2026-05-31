@@ -1,38 +1,45 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Compass, Rocket, Plus, Users, User, ArrowLeft, Share2, Bell, Search } from 'lucide-react'
+import { Compass, Rocket, Plus, Users, User, ArrowLeft, Share2 } from 'lucide-react'
 
 // ── Motion presets ─────────────────────────────────────────────────────────
 
 export const pageVariants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] } },
-  exit:    { opacity: 0, y: -6, transition: { duration: 0.18, ease: 'easeIn' } },
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } },
+  exit:    { opacity: 0, y: -5, transition: { duration: 0.16, ease: 'easeIn' } },
 }
 
 export const listContainer = {
   hidden: { opacity: 0 },
-  show:   { opacity: 1, transition: { staggerChildren: 0.055, delayChildren: 0.05 } },
+  show:   { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.04 } },
 }
 
 export const listItem = {
-  hidden: { opacity: 0, y: 18 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } },
+  hidden: { opacity: 0, y: 14 },
+  show:   { opacity: 1, y: 0, transition: { duration: 0.34, ease: [0.16, 1, 0.3, 1] } },
+}
+
+// ── Hairline divider ───────────────────────────────────────────────────────
+
+export function Hr({ className = '' }) {
+  return (
+    <div
+      className={className}
+      style={{ height: 1, background: 'var(--hairline)' }}
+    />
+  )
 }
 
 // ── Avatar ─────────────────────────────────────────────────────────────────
 
 export function Avatar({ user, size = 'md' }) {
-  const sz = {
-    sm:  { w: 28, text: '11px' },
-    md:  { w: 36, text: '13px' },
-    lg:  { w: 52, text: '18px' },
-    xl:  { w: 76, text: '26px' },
-  }[size]
+  const sz = { sm: [28, '11px'], md: [36, '13px'], lg: [52, '18px'], xl: [76, '26px'] }
+  const [w, fs] = sz[size] || sz.md
   return (
     <div
       className="rounded-full flex items-center justify-center font-semibold flex-shrink-0 select-none"
-      style={{ width: sz.w, height: sz.w, background: user?.color || 'var(--accent)', color: '#fff', fontSize: sz.text }}
+      style={{ width: w, height: w, background: user?.color || 'var(--accent)', color: '#fff', fontSize: fs }}
     >
       {user?.initials || '?'}
     </div>
@@ -42,28 +49,19 @@ export function Avatar({ user, size = 'md' }) {
 // ── Stage Badge ────────────────────────────────────────────────────────────
 
 const stageMap = {
-  Idea:          { bg: 'rgba(120,120,120,.12)', color: '#888' },
-  Concept:       { bg: 'rgba(59,130,246,.12)',  color: '#60A5FA' },
-  Prototype:     { bg: 'rgba(249,115,22,.12)',  color: '#F97316' },
-  Beta:          { bg: 'rgba(234,179,8,.12)',   color: '#EAB308' },
-  Manufacturing: { bg: 'rgba(245,158,11,.14)',  color: '#F59E0B' },
-  Launched:      { bg: 'rgba(34,197,94,.12)',   color: '#22C55E' },
-  'Seeking Support': { bg: 'rgba(249,115,22,.15)', color: '#F97316' },
+  Idea:          { color: 'var(--text-3)' },
+  Concept:       { color: '#60A5FA' },
+  Prototype:     { color: 'var(--accent)' },
+  Beta:          { color: 'var(--yellow)' },
+  Manufacturing: { color: '#F59E0B' },
+  Launched:      { color: 'var(--green)' },
+  'Seeking Support': { color: 'var(--accent)' },
 }
 
-export function StageBadge({ stage, small }) {
+export function StageBadge({ stage }) {
   const s = stageMap[stage] || stageMap.Idea
   return (
-    <span
-      className="font-semibold tracking-wide"
-      style={{
-        background: s.bg, color: s.color,
-        borderRadius: 999,
-        fontSize: small ? 10 : 11,
-        padding: small ? '3px 8px' : '4px 10px',
-        letterSpacing: '0.02em',
-      }}
-    >
+    <span style={{ color: s.color, fontSize: 11, fontWeight: 600 }}>
       {stage}
     </span>
   )
@@ -71,12 +69,12 @@ export function StageBadge({ stage, small }) {
 
 // ── Interest Score ─────────────────────────────────────────────────────────
 
-export function InterestScore({ score, size = 'md' }) {
+export function InterestScore({ score, size = 'sm' }) {
   const color = score >= 90 ? 'var(--green)' : score >= 70 ? 'var(--accent)' : 'var(--text-3)'
   if (size === 'sm') return <span style={{ color, fontSize: 12, fontWeight: 700 }}>{score}</span>
   return (
-    <div className="flex flex-col items-center gap-0.5">
-      <span style={{ color, fontSize: 22, fontWeight: 800, lineHeight: 1 }}>{score}</span>
+    <div style={{ textAlign: 'center' }}>
+      <span style={{ color, fontSize: 22, fontWeight: 800, lineHeight: 1, display: 'block' }}>{score}</span>
       <span style={{ color: 'var(--text-3)', fontSize: 9, letterSpacing: '0.08em' }}>SCORE</span>
     </div>
   )
@@ -88,14 +86,14 @@ export function TabBar({ tabs, active, onChange }) {
   return (
     <div
       className="flex overflow-x-auto no-scrollbar px-4"
-      style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg)' }}
+      style={{ borderBottom: '1px solid var(--hairline)', background: 'var(--bg)' }}
     >
       {tabs.map(tab => (
         <button
           key={tab}
           onClick={() => onChange(tab)}
-          className="relative flex-shrink-0 py-3 px-3 text-sm font-medium"
-          style={{ color: active === tab ? 'var(--text)' : 'var(--text-3)' }}
+          className="relative flex-shrink-0 py-3 px-3 text-[13px] font-medium"
+          style={{ color: active === tab ? 'var(--text)' : 'var(--text-3)', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           {tab}
           <AnimatePresence>
@@ -103,11 +101,11 @@ export function TabBar({ tabs, active, onChange }) {
               <motion.span
                 layoutId="tab-indicator"
                 className="absolute bottom-0 left-0 right-0"
-                style={{ height: 2, background: 'var(--accent)', borderRadius: 999 }}
+                style={{ height: 1.5, background: 'var(--accent)', borderRadius: 999 }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.18 }}
               />
             )}
           </AnimatePresence>
@@ -117,27 +115,28 @@ export function TabBar({ tabs, active, onChange }) {
   )
 }
 
-// ── Upvote Button (full micro-interaction) ────────────────────────────────
+// ── Upvote Button ─────────────────────────────────────────────────────────
 
 export function UpvoteBtn({ count, active, onToggle, size = 'md' }) {
-  const padding = size === 'sm' ? '6px 12px' : '8px 14px'
   return (
     <motion.button
       onClick={onToggle}
       whileTap={{ scale: 0.82 }}
-      className="flex items-center gap-1.5 font-semibold"
+      className="flex items-center gap-1.5"
       style={{
+        padding: size === 'sm' ? '5px 11px' : '7px 13px',
         borderRadius: 999,
-        padding,
-        border: `1px solid ${active ? 'rgba(249,115,22,.35)' : 'var(--border-hi)'}`,
+        border: `1px solid ${active ? 'rgba(249,115,22,.3)' : 'var(--hairline)'}`,
         background: active ? 'var(--accent-dim)' : 'transparent',
         color: active ? 'var(--accent)' : 'var(--text-3)',
-        fontSize: 13,
-        transition: 'background 0.2s, color 0.2s, border-color 0.2s',
+        fontSize: 12,
+        fontWeight: 600,
+        transition: 'background 0.18s, color 0.18s, border-color 0.18s',
+        cursor: 'pointer',
       }}
     >
       <motion.span
-        animate={active ? { scale: [1, 1.6, 0.9, 1.1, 1], rotate: [0, -10, 5, -3, 0] } : { scale: 1, rotate: 0 }}
+        animate={active ? { scale: [1, 1.55, 0.9, 1.08, 1], rotate: [0, -10, 5, -2, 0] } : {}}
         transition={{ type: 'spring', stiffness: 600, damping: 12 }}
         style={{ display: 'inline-flex', lineHeight: 1 }}
       >
@@ -146,10 +145,10 @@ export function UpvoteBtn({ count, active, onToggle, size = 'md' }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={count}
-          initial={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: -7 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.18 }}
+          exit={{ opacity: 0, y: 7 }}
+          transition={{ duration: 0.16 }}
         >
           {formatNum(count)}
         </motion.span>
@@ -161,24 +160,25 @@ export function UpvoteBtn({ count, active, onToggle, size = 'md' }) {
 // ── Save Button ────────────────────────────────────────────────────────────
 
 export function SaveBtn({ count, active, onToggle, size = 'md' }) {
-  const padding = size === 'sm' ? '6px 12px' : '8px 14px'
   return (
     <motion.button
       onClick={onToggle}
       whileTap={{ scale: 0.82 }}
-      className="flex items-center gap-1.5 font-semibold"
+      className="flex items-center gap-1.5"
       style={{
+        padding: size === 'sm' ? '5px 11px' : '7px 13px',
         borderRadius: 999,
-        padding,
-        border: `1px solid ${active ? 'rgba(245,194,49,.35)' : 'var(--border-hi)'}`,
+        border: `1px solid ${active ? 'rgba(245,194,49,.3)' : 'var(--hairline)'}`,
         background: active ? 'var(--yellow-dim)' : 'transparent',
         color: active ? 'var(--yellow)' : 'var(--text-3)',
-        fontSize: 13,
-        transition: 'background 0.2s, color 0.2s, border-color 0.2s',
+        fontSize: 12,
+        fontWeight: 600,
+        transition: 'background 0.18s, color 0.18s, border-color 0.18s',
+        cursor: 'pointer',
       }}
     >
       <motion.span
-        animate={active ? { scale: [1, 1.5, 0.9, 1.1, 1], y: [0, -4, 2, -1, 0] } : { scale: 1, y: 0 }}
+        animate={active ? { scale: [1, 1.5, 0.9, 1.08, 1], y: [0, -3, 2, -1, 0] } : {}}
         transition={{ type: 'spring', stiffness: 500, damping: 12 }}
         style={{ display: 'inline-flex', lineHeight: 1 }}
       >
@@ -187,10 +187,10 @@ export function SaveBtn({ count, active, onToggle, size = 'md' }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={count}
-          initial={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: -7 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={{ duration: 0.18 }}
+          exit={{ opacity: 0, y: 7 }}
+          transition={{ duration: 0.16 }}
         >
           {formatNum(count)}
         </motion.span>
@@ -199,7 +199,9 @@ export function SaveBtn({ count, active, onToggle, size = 'md' }) {
   )
 }
 
-// ── Project Card ───────────────────────────────────────────────────────────
+// ── Project Card  (cover variant — Explore / Launchpad) ───────────────────
+// No border, no surface background. Cover image floats on page bg.
+// Items separated by spacing alone.
 
 export function ProjectCard({ project, rank, index = 0 }) {
   const navigate = useNavigate()
@@ -207,28 +209,22 @@ export function ProjectCard({ project, rank, index = 0 }) {
     <motion.div
       variants={listItem}
       onClick={() => navigate(`/project/${project.id}`)}
-      whileTap={{ scale: 0.972 }}
-      style={{
-        background: 'var(--surface)',
-        borderRadius: 'var(--radius-card)',
-        border: '1px solid var(--border)',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
+      whileTap={{ scale: 0.975 }}
+      style={{ cursor: 'pointer' }}
     >
       {/* Cover */}
-      <div className="relative" style={{ height: 188 }}>
+      <div className="relative overflow-hidden" style={{ borderRadius: 16, height: 192 }}>
         <div className="absolute inset-0" style={project.coverStyle} />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 40%, rgba(0,0,0,.65))' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 38%, rgba(0,0,0,.62))' }} />
 
         {rank && (
           <motion.div
-            initial={{ scale: 0.7, opacity: 0 }}
+            initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.1 + index * 0.04, type: 'spring', stiffness: 500 }}
-            className="absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
+            transition={{ delay: 0.08 + (index || 0) * 0.04, type: 'spring', stiffness: 500 }}
+            className="absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold"
             style={{
-              background: rank === 1 ? '#F5C231' : rank === 2 ? '#A0A09A' : rank === 3 ? '#B45309' : 'rgba(0,0,0,.55)',
+              background: rank === 1 ? '#F5C231' : rank === 2 ? '#A0A09A' : rank === 3 ? '#B45309' : 'rgba(0,0,0,.5)',
               color: rank <= 3 ? '#000' : '#fff',
               backdropFilter: 'blur(8px)',
             }}
@@ -238,52 +234,78 @@ export function ProjectCard({ project, rank, index = 0 }) {
         )}
 
         <div className="absolute bottom-3 left-3 right-3 flex justify-between items-end">
-          <span
-            className="text-[11px] font-medium"
-            style={{
-              background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(8px)',
-              color: 'rgba(255,255,255,.85)', borderRadius: 8, padding: '4px 9px',
-            }}
-          >
+          <span style={{ fontSize: 11, fontWeight: 500, background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(8px)', color: 'rgba(255,255,255,.85)', borderRadius: 7, padding: '3px 8px' }}>
             {project.category}
           </span>
-          <StageBadge stage={project.stage} small />
+          <StageBadge stage={project.stage} />
         </div>
       </div>
 
-      {/* Body */}
-      <div className="p-4">
-        <p className="font-semibold line-clamp-1" style={{ color: 'var(--text)', fontSize: 15 }}>{project.title}</p>
-        <p className="line-clamp-2 mt-1" style={{ color: 'var(--text-2)', fontSize: 12.5, lineHeight: 1.45 }}>{project.pitch}</p>
+      {/* Flat text block under cover — no box */}
+      <div className="px-1 pt-2.5 pb-4">
+        <div className="flex items-start justify-between gap-2">
+          <p className="font-semibold leading-snug" style={{ color: 'var(--text)', fontSize: 15, flex: 1 }}>{project.title}</p>
+          <InterestScore score={project.interestScore} size="sm" />
+        </div>
+        <p className="mt-1 line-clamp-2" style={{ color: 'var(--text-2)', fontSize: 12.5, lineHeight: 1.45 }}>{project.pitch}</p>
 
-        <div className="flex items-center gap-2 mt-3">
+        <div className="flex items-center gap-3 mt-2.5">
           <Avatar user={project.creator} size="sm" />
           <span style={{ color: 'var(--text-3)', fontSize: 12 }}>{project.creator.name}</span>
-        </div>
-
-        <div className="flex items-center gap-3 mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
-          <span className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-3)' }}>
-            <span style={{ color: 'var(--accent)' }}>▲</span> {formatNum(project.stats.upvotes)}
-          </span>
-          <span className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-3)' }}>
-            <span style={{ color: 'var(--yellow)' }}>⬙</span> {formatNum(project.stats.saves)}
-          </span>
-          <span className="flex items-center gap-1 text-[12px]" style={{ color: 'var(--text-3)' }}>
-            <span>✦</span> {formatNum(project.stats.comments)}
-          </span>
-          <div className="ml-auto flex items-center gap-1">
-            <span style={{ color: 'var(--text-3)', fontSize: 11 }}>Score</span>
-            <InterestScore score={project.interestScore} size="sm" />
+          <div className="ml-auto flex items-center gap-3" style={{ color: 'var(--text-3)', fontSize: 12 }}>
+            <span><span style={{ color: 'var(--accent)' }}>▲</span> {formatNum(project.stats.upvotes)}</span>
+            <span><span style={{ color: 'var(--yellow)' }}>⬙</span> {formatNum(project.stats.saves)}</span>
+            <span>✦ {formatNum(project.stats.comments)}</span>
           </div>
         </div>
       </div>
+
+      {/* hairline at bottom */}
+      <Hr />
     </motion.div>
   )
 }
 
-// ── Creator Card ───────────────────────────────────────────────────────────
+// ── Project List Row (flat — Profile / list views) ─────────────────────────
 
-export function CreatorCard({ creator }) {
+export function ProjectRow({ project, index = 0 }) {
+  const navigate = useNavigate()
+  return (
+    <motion.div variants={listItem}>
+      <motion.div
+        onClick={() => navigate(`/project/${project.id}`)}
+        whileTap={{ scale: 0.984 }}
+        className="py-4 px-4"
+        style={{ cursor: 'pointer' }}
+      >
+        <div className="flex items-start gap-3">
+          {/* Tiny cover thumbnail */}
+          <div className="flex-shrink-0 overflow-hidden" style={{ width: 52, height: 52, borderRadius: 10 }}>
+            <div className="w-full h-full" style={project.coverStyle} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-semibold text-[14px] line-clamp-1" style={{ color: 'var(--text)' }}>{project.title}</p>
+              <StageBadge stage={project.stage} />
+            </div>
+            <p className="text-[12.5px] mt-0.5 line-clamp-1" style={{ color: 'var(--text-2)' }}>{project.pitch}</p>
+            <div className="flex items-center gap-3 mt-1.5" style={{ color: 'var(--text-3)', fontSize: 11.5 }}>
+              <span><span style={{ color: 'var(--accent)' }}>▲</span> {formatNum(project.stats.upvotes)}</span>
+              <span><span style={{ color: 'var(--yellow)' }}>⬙</span> {formatNum(project.stats.saves)}</span>
+              <span>✦ {formatNum(project.stats.comments)}</span>
+              <span className="ml-auto" style={{ color: 'var(--text-3)' }}>{formatNum(project.stats.views)} views</span>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+      <Hr className="mx-4" />
+    </motion.div>
+  )
+}
+
+// ── Creator Row (flat — Network) ───────────────────────────────────────────
+
+export function CreatorRow({ creator }) {
   const statusColor = {
     'Open to collaborate': 'var(--green)',
     'Looking for co-founder': 'var(--accent)',
@@ -293,44 +315,45 @@ export function CreatorCard({ creator }) {
   }[creator.status] || 'var(--text-3)'
 
   return (
-    <motion.div
-      variants={listItem}
-      whileTap={{ scale: 0.975 }}
-      className="flex gap-3 p-4 rounded-[18px]"
-      style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
-    >
-      <Avatar user={creator} size="md" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="font-semibold text-[14px]" style={{ color: 'var(--text)' }}>{creator.name}</p>
-            <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>{creator.role} · {creator.location}</p>
+    <motion.div variants={listItem}>
+      <div className="flex items-start gap-3 py-4 px-4">
+        <Avatar user={creator} size="md" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-semibold text-[14px]" style={{ color: 'var(--text)' }}>{creator.name}</p>
+              <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>{creator.role} · {creator.location}</p>
+            </div>
+            <motion.button
+              whileTap={{ scale: 0.86 }}
+              className="flex-shrink-0 text-[12px] font-semibold"
+              style={{
+                padding: '6px 14px', borderRadius: 999,
+                border: '1px solid var(--hairline)',
+                color: 'var(--text)',
+                background: 'transparent',
+                cursor: 'pointer',
+              }}
+            >
+              Follow
+            </motion.button>
           </div>
-          <motion.button
-            whileTap={{ scale: 0.88 }}
-            className="flex-shrink-0 text-[12px] font-semibold"
-            style={{
-              border: '1px solid var(--border-hi)',
-              borderRadius: 999,
-              padding: '5px 14px',
-              color: 'var(--text)',
-              background: 'transparent',
-            }}
-          >
-            Follow
-          </motion.button>
-        </div>
-        <p className="text-[12px] mt-1.5 line-clamp-2" style={{ color: 'var(--text-2)', lineHeight: 1.45 }}>{creator.bio}</p>
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {creator.skills.slice(0, 3).map(s => (
-            <span key={s} className="text-[10px] font-medium" style={{ background: 'var(--surface-2)', color: 'var(--text-3)', borderRadius: 999, padding: '3px 8px', border: '1px solid var(--border)' }}>{s}</span>
-          ))}
-        </div>
-        <div className="flex items-center gap-3 mt-2">
-          <span className="text-[11px] font-medium" style={{ color: statusColor }}>● {creator.status}</span>
-          <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>{formatNum(creator.followers)} followers</span>
+
+          <p className="text-[12px] mt-1.5 line-clamp-2" style={{ color: 'var(--text-2)', lineHeight: 1.45 }}>{creator.bio}</p>
+
+          <div className="flex items-center gap-2 mt-2 flex-wrap">
+            {creator.skills.slice(0, 3).map(s => (
+              <span key={s} className="text-[11px]" style={{ color: 'var(--text-3)' }}>{s}</span>
+            ))}
+            {creator.skills.length > 3 && <span style={{ color: 'var(--text-3)', fontSize: 11 }}>+{creator.skills.length - 3}</span>}
+          </div>
+
+          <p className="text-[11.5px] font-medium mt-1.5" style={{ color: statusColor }}>
+            ● {creator.status}
+          </p>
         </div>
       </div>
+      <Hr className="mx-4" />
     </motion.div>
   )
 }
@@ -354,8 +377,8 @@ export function BottomNav() {
       className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] flex items-center justify-around z-50"
       style={{
         height: 64,
-        background: 'var(--surface)',
-        borderTop: '1px solid var(--border)',
+        background: 'var(--bg)',
+        borderTop: '1px solid var(--hairline)',
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
@@ -370,13 +393,13 @@ export function BottomNav() {
               whileTap={{ scale: 0.86 }}
               className="flex items-center justify-center -mt-6"
               style={{
-                width: 52, height: 52,
-                borderRadius: '50%',
+                width: 50, height: 50, borderRadius: '50%',
                 background: 'var(--accent)',
                 boxShadow: '0 4px 18px var(--accent-glow)',
+                border: 'none', cursor: 'pointer',
               }}
             >
-              <Icon size={22} color="#fff" strokeWidth={2.5} />
+              <Icon size={21} color="#fff" strokeWidth={2.5} />
             </motion.button>
           )
         }
@@ -390,12 +413,12 @@ export function BottomNav() {
             style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
           >
             <motion.div
-              animate={isActive ? { y: [0, -3, 0], scale: [1, 1.18, 1] } : {}}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              animate={isActive ? { y: [0, -3, 0], scale: [1, 1.16, 1] } : {}}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             >
               <Icon
                 size={21}
-                strokeWidth={isActive ? 2.5 : 2}
+                strokeWidth={isActive ? 2.5 : 1.8}
                 style={{ color: isActive ? 'var(--accent)' : 'var(--text-3)' }}
               />
             </motion.div>
@@ -419,14 +442,14 @@ export function BackHeader({ right }) {
   return (
     <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pt-12 z-10">
       <motion.button
-        whileTap={{ scale: 0.85 }}
+        whileTap={{ scale: 0.84 }}
         onClick={() => navigate(-1)}
         className="w-10 h-10 rounded-full flex items-center justify-center"
-        style={{ background: 'rgba(0,0,0,.52)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,.1)' }}
+        style={{ background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,.1)' }}
       >
-        <ArrowLeft size={18} color="#F5F5F5" />
+        <ArrowLeft size={17} color="#F5F5F5" />
       </motion.button>
-      {right || <div className="w-10" />}
+      {right || <div style={{ width: 40 }} />}
     </div>
   )
 }
@@ -434,12 +457,12 @@ export function BackHeader({ right }) {
 // ── Primary Button ─────────────────────────────────────────────────────────
 
 export function PrimaryBtn({ children, onClick, disabled, variant = 'orange', fullWidth }) {
-  const styles = {
-    orange: { background: 'var(--accent)',  color: '#fff',          glow: 'var(--accent-glow)' },
-    yellow: { background: 'var(--yellow)', color: '#000',          glow: 'var(--yellow-dim)' },
-    ghost:  { background: 'transparent',   color: 'var(--text)',   glow: 'none', border: '1px solid var(--border-hi)' },
+  const map = {
+    orange: { bg: 'var(--accent)',   fg: '#fff',          glow: 'var(--accent-glow)' },
+    yellow: { bg: 'var(--yellow)',   fg: '#000',          glow: 'var(--yellow-dim)' },
+    ghost:  { bg: 'transparent',    fg: 'var(--text)',   glow: 'none', border: '1px solid var(--hairline)' },
   }
-  const s = styles[variant] || styles.orange
+  const s = map[variant] || map.orange
   return (
     <motion.button
       onClick={!disabled ? onClick : undefined}
@@ -447,16 +470,16 @@ export function PrimaryBtn({ children, onClick, disabled, variant = 'orange', fu
       className="flex items-center justify-center font-semibold"
       style={{
         width: fullWidth ? '100%' : 'auto',
-        height: 52,
+        height: 50,
         borderRadius: 999,
-        fontSize: 15,
-        padding: '0 28px',
-        background: disabled ? 'var(--surface-2)' : s.background,
-        color: disabled ? 'var(--text-3)' : s.color,
-        boxShadow: disabled ? 'none' : `0 6px 24px ${s.glow}`,
+        fontSize: 14,
+        padding: '0 26px',
+        background: disabled ? 'var(--surface-2)' : s.bg,
+        color: disabled ? 'var(--text-3)' : s.fg,
+        boxShadow: disabled ? 'none' : `0 5px 20px ${s.glow}`,
         border: s.border || 'none',
         cursor: disabled ? 'default' : 'pointer',
-        transition: 'background 0.2s, box-shadow 0.2s, color 0.2s',
+        transition: 'background 0.18s, box-shadow 0.18s',
       }}
     >
       {children}
@@ -470,16 +493,15 @@ export function FundingBar({ raised, goal, color }) {
   const pct = Math.min(100, Math.round((raised / goal) * 100))
   return (
     <div className="space-y-2">
-      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--border-hi)' }}>
+      <div style={{ height: 2, borderRadius: 999, background: 'var(--hairline)', overflow: 'hidden' }}>
         <motion.div
-          className="h-full rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          style={{ background: color || 'var(--accent)' }}
+          style={{ height: '100%', background: color || 'var(--accent)', borderRadius: 999 }}
         />
       </div>
-      <div className="flex justify-between text-[11px]">
+      <div className="flex justify-between" style={{ fontSize: 11 }}>
         <span className="font-medium" style={{ color: 'var(--text)' }}>₹{formatAmount(raised)} raised</span>
         <span style={{ color: 'var(--text-3)' }}>{pct}% of ₹{formatAmount(goal)}</span>
       </div>

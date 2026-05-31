@@ -10,6 +10,7 @@
   --surface-2:    #161616;
   --border:       #1C1C1C;
   --border-hi:    #282828;
+  --hairline:     rgba(255,255,255,0.07);   /* barely-visible separator */
   --text:         #F5F4F0;
   --text-2:       #888880;
   --text-3:       #444440;
@@ -32,6 +33,7 @@
   --surface-2:    #EDECE9;
   --border:       #E2E1DE;
   --border-hi:    #D0CFC9;
+  --hairline:     rgba(0,0,0,0.07);
   --text:         #100F0A;
   --text-2:       #6E6D69;
   --text-3:       #AAAAAA;
