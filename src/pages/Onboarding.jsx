@@ -1,28 +1,41 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 
-const roles = [
-  { id: 'designer', label: 'Designer', icon: '✏️', desc: 'Product, UI/UX, Industrial' },
-  { id: 'maker',    label: 'Maker',    icon: '🔧', desc: 'Hardware, DIY, Robotics' },
-  { id: 'founder',  label: 'Founder',  icon: '🚀', desc: 'Startups, SaaS, Ventures' },
-  { id: 'creative', label: 'Creative', icon: '🎨', desc: 'Art, Motion, Branding' },
-  { id: 'investor', label: 'Investor', icon: '📈', desc: 'Angel, VC, Scout' },
-  { id: 'explorer', label: 'Explorer', icon: '👀', desc: 'Discover & support ideas' },
+const ROLES = [
+  { id: 'designer', emoji: '✏️', label: 'Product Designer', hook: 'Get concepts in front of real investors' },
+  { id: 'maker',    emoji: '⚙️', label: 'Maker',            hook: 'Turn builds into real products' },
+  { id: 'founder',  emoji: '🚀', label: 'Founder',          hook: 'Validate before you spend a year building' },
+  { id: 'investor', emoji: '📈', label: 'Investor',         hook: 'Find signal before it becomes a deal' },
+  { id: 'creative', emoji: '🎨', label: 'Creative',         hook: 'Build a practice that attracts the right work' },
+  { id: 'explorer', emoji: '👁', label: 'Explorer',         hook: 'Discover what is being built right now' },
 ]
 
-const interests = [
+const INTERESTS = [
   'Product Design', 'Hardware', 'AI Tools', 'Furniture',
   'Apps & SaaS', 'Sustainability', 'Student Projects', 'Open Source', 'Consumer Goods',
 ]
 
+const STATS = [
+  { value: '2,400+', label: 'Projects' },
+  { value: '8k',     label: 'Creators' },
+  { value: '₹12Cr',  label: 'Raised' },
+]
+
+const slide = (dir = 1) => ({
+  initial: { x: dir * 40, opacity: 0 },
+  animate: { x: 0, opacity: 1, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } },
+  exit:    { x: dir * -40, opacity: 0, transition: { duration: 0.22, ease: 'easeIn' } },
+})
+
 export default function Onboarding({ onComplete }) {
   const navigate = useNavigate()
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)   // 0=welcome, 1=role, 2=interests
   const [role, setRole] = useState(null)
-  const [selected, setSelected] = useState([])
+  const [picked, setPicked] = useState([])
 
   function toggleInterest(i) {
-    setSelected(prev => prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i])
+    setPicked(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i])
   }
 
   function finish() {
@@ -30,86 +43,282 @@ export default function Onboarding({ onComplete }) {
     navigate('/explore', { replace: true })
   }
 
-  if (step === 1) {
-    return (
-      <div className="min-h-svh bg-[#0A0A0A] flex flex-col px-5 pt-16 pb-8">
-        {/* Logo */}
-        <div className="flex items-center gap-2 mb-10">
-          <div className="w-8 h-8 rounded-lg bg-[#8B5CF6] flex items-center justify-center">
-            <span className="text-white font-bold text-sm">N</span>
-          </div>
-          <span className="text-white font-bold text-lg tracking-tight">NEO</span>
-        </div>
+  return (
+    <div className="min-h-svh flex flex-col" style={{ background: '#080808', overflow: 'hidden' }}>
+      {/* Ambient glow */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(249,115,22,.13) 0%, transparent 70%)',
+        }}
+      />
 
-        <h1 className="text-[28px] font-bold text-[#F5F5F5] leading-tight">
-          What best<br />describes you?
-        </h1>
-        <p className="text-[#555] text-[14px] mt-2 mb-8">We'll tailor your experience to match.</p>
+      <AnimatePresence mode="wait" initial={false}>
+        {step === 0 && <WelcomeScreen key="welcome" onNext={() => setStep(1)} />}
+        {step === 1 && <RoleScreen    key="role"    role={role} setRole={setRole} onNext={() => role && setStep(2)} />}
+        {step === 2 && <InterestScreen key="interests" picked={picked} toggle={toggleInterest} onFinish={finish} />}
+      </AnimatePresence>
 
-        <div className="grid grid-cols-2 gap-3 flex-1">
-          {roles.map(r => (
-            <button
-              key={r.id}
-              onClick={() => setRole(r.id)}
-              className={`rounded-2xl p-4 text-left border transition-all active:scale-[0.97] ${
-                role === r.id
-                  ? 'border-[#8B5CF6] bg-[#8B5CF6]/10'
-                  : 'border-[#1E1E1E] bg-[#111]'
-              }`}
-            >
-              <span className="text-2xl">{r.icon}</span>
-              <p className={`font-semibold mt-2 text-[14px] ${role === r.id ? 'text-[#A78BFA]' : 'text-[#F5F5F5]'}`}>{r.label}</p>
-              <p className="text-[#555] text-[11px] mt-0.5">{r.desc}</p>
-            </button>
+      {/* Step dots */}
+      {step > 0 && (
+        <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-2">
+          {[1, 2].map(i => (
+            <motion.div
+              key={i}
+              animate={{ width: step === i ? 22 : 7, background: step >= i ? 'var(--accent)' : 'var(--border-hi)' }}
+              transition={{ duration: 0.25 }}
+              style={{ height: 7, borderRadius: 99 }}
+            />
           ))}
         </div>
+      )}
+    </div>
+  )
+}
 
-        <button
-          onClick={() => role && setStep(2)}
-          className={`mt-6 w-full py-4 rounded-2xl font-semibold text-[15px] transition-all ${
-            role ? 'bg-[#8B5CF6] text-white' : 'bg-[#1A1A1A] text-[#444]'
-          }`}
-        >
-          Continue
-        </button>
-      </div>
-    )
-  }
+// ── Welcome ────────────────────────────────────────────────────────────────
 
+function WelcomeScreen({ onNext }) {
   return (
-    <div className="min-h-svh bg-[#0A0A0A] flex flex-col px-5 pt-16 pb-8">
-      {/* Back */}
-      <button onClick={() => setStep(1)} className="w-9 h-9 rounded-full bg-[#1A1A1A] flex items-center justify-center mb-8">
-        <span className="text-[#F5F5F5] text-lg">←</span>
-      </button>
+    <motion.div
+      className="flex flex-col flex-1 px-6 pt-20 pb-24 relative z-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35 }}
+    >
+      {/* Logo */}
+      <motion.div
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: 0.1, type: 'spring', stiffness: 500, damping: 22 }}
+        className="flex items-center gap-2.5 mb-14"
+      >
+        <div
+          className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-[17px]"
+          style={{ background: 'var(--accent)', color: '#fff', boxShadow: '0 6px 24px var(--accent-glow)' }}
+        >
+          N
+        </div>
+        <span className="font-bold text-[20px] tracking-tight" style={{ color: 'var(--text)' }}>NEO</span>
+      </motion.div>
 
-      <h1 className="text-[28px] font-bold text-[#F5F5F5] leading-tight">What are you into?</h1>
-      <p className="text-[#555] text-[14px] mt-2 mb-8">Pick at least one to personalise your feed.</p>
+      {/* Headline */}
+      <div className="flex-1">
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.22, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="font-bold leading-tight"
+          style={{ fontSize: 38, color: 'var(--text)', letterSpacing: '-0.02em' }}
+        >
+          Build in public.<br />
+          <span style={{ color: 'var(--accent)' }}>Get real signal.</span>
+        </motion.h1>
 
-      <div className="flex flex-wrap gap-2.5 flex-1">
-        {interests.map(interest => (
-          <button
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.34, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-5 text-[15px] leading-relaxed"
+          style={{ color: 'var(--text-2)' }}
+        >
+          Where real founders validate early,<br />
+          investors discover before the round,<br />
+          and builders find their audience.
+        </motion.p>
+
+        {/* Social proof */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.48, duration: 0.4 }}
+          className="flex items-center gap-5 mt-10"
+        >
+          {STATS.map((s, i) => (
+            <motion.div
+              key={s.label}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.52 + i * 0.07 }}
+            >
+              <p className="font-bold text-[22px] leading-none" style={{ color: 'var(--text)' }}>{s.value}</p>
+              <p className="text-[11px] mt-1" style={{ color: 'var(--text-3)' }}>{s.label}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      <motion.button
+        onClick={onNext}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6, duration: 0.4 }}
+        whileTap={{ scale: 0.94 }}
+        className="w-full flex items-center justify-center font-semibold text-[16px]"
+        style={{
+          height: 56,
+          borderRadius: 999,
+          background: 'var(--accent)',
+          color: '#fff',
+          boxShadow: '0 8px 32px var(--accent-glow)',
+        }}
+      >
+        Get Started →
+      </motion.button>
+
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.75 }}
+        className="text-center text-[12px] mt-4"
+        style={{ color: 'var(--text-3)' }}
+      >
+        Free to join. No pitch decks required.
+      </motion.p>
+    </motion.div>
+  )
+}
+
+// ── Role ───────────────────────────────────────────────────────────────────
+
+function RoleScreen({ role, setRole, onNext }) {
+  return (
+    <motion.div
+      className="flex flex-col flex-1 px-5 pt-16 pb-28 relative z-10"
+      {...slide(1)}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+        className="mb-7"
+      >
+        <h2 className="font-bold leading-tight" style={{ fontSize: 28, color: 'var(--text)', letterSpacing: '-0.02em' }}>
+          Who are you?
+        </h2>
+        <p className="mt-2 text-[14px]" style={{ color: 'var(--text-2)' }}>
+          We'll shape your experience around what you're here to do.
+        </p>
+      </motion.div>
+
+      <motion.div
+        className="grid grid-cols-2 gap-2.5 flex-1 content-start"
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.055, delayChildren: 0.1 } } }}
+      >
+        {ROLES.map(r => (
+          <motion.button
+            key={r.id}
+            variants={{
+              hidden: { opacity: 0, scale: 0.88, y: 16 },
+              show:   { opacity: 1, scale: 1, y: 0, transition: { duration: 0.38, ease: [0.16, 1, 0.3, 1] } },
+            }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setRole(r.id)}
+            className="text-left p-4 rounded-[18px]"
+            style={{
+              background: role === r.id ? 'var(--accent-dim)' : 'var(--surface)',
+              border: `1px solid ${role === r.id ? 'rgba(249,115,22,.4)' : 'var(--border)'}`,
+              transition: 'background 0.2s, border-color 0.2s',
+            }}
+          >
+            <span className="text-[26px] block mb-2">{r.emoji}</span>
+            <p className="font-semibold text-[14px]" style={{ color: role === r.id ? 'var(--accent)' : 'var(--text)' }}>
+              {r.label}
+            </p>
+            <p className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--text-3)' }}>
+              {r.hook}
+            </p>
+          </motion.button>
+        ))}
+      </motion.div>
+
+      <motion.button
+        onClick={onNext}
+        whileTap={{ scale: 0.94 }}
+        animate={{
+          background: role ? 'var(--accent)' : 'var(--surface-2)',
+          color: role ? '#fff' : 'var(--text-3)',
+          boxShadow: role ? '0 6px 24px var(--accent-glow)' : 'none',
+        }}
+        transition={{ duration: 0.2 }}
+        className="w-full mt-5 flex items-center justify-center font-semibold text-[15px]"
+        style={{ height: 54, borderRadius: 999 }}
+      >
+        Continue →
+      </motion.button>
+    </motion.div>
+  )
+}
+
+// ── Interests ──────────────────────────────────────────────────────────────
+
+function InterestScreen({ picked, toggle, onFinish }) {
+  return (
+    <motion.div
+      className="flex flex-col flex-1 px-5 pt-16 pb-28 relative z-10"
+      {...slide(1)}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+        className="mb-7"
+      >
+        <h2 className="font-bold leading-tight" style={{ fontSize: 28, color: 'var(--text)', letterSpacing: '-0.02em' }}>
+          What world do you<br />want to build in?
+        </h2>
+        <p className="mt-2 text-[14px]" style={{ color: 'var(--text-2)' }}>
+          Pick at least one. Your feed becomes yours.
+        </p>
+      </motion.div>
+
+      <motion.div
+        className="flex flex-wrap gap-2.5 flex-1 content-start"
+        initial="hidden"
+        animate="show"
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } }}
+      >
+        {INTERESTS.map(interest => (
+          <motion.button
             key={interest}
-            onClick={() => toggleInterest(interest)}
-            className={`rounded-full px-4 py-2 text-[13px] font-medium border transition-all active:scale-95 ${
-              selected.includes(interest)
-                ? 'border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#A78BFA]'
-                : 'border-[#1E1E1E] bg-[#111] text-[#737373]'
-            }`}
+            variants={{
+              hidden: { opacity: 0, scale: 0.82 },
+              show:   { opacity: 1, scale: 1, transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] } },
+            }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => toggle(interest)}
+            className="font-medium text-[13px]"
+            style={{
+              padding: '10px 18px',
+              borderRadius: 999,
+              background: picked.includes(interest) ? 'var(--accent-dim)' : 'var(--surface)',
+              border: `1px solid ${picked.includes(interest) ? 'rgba(249,115,22,.4)' : 'var(--border)'}`,
+              color: picked.includes(interest) ? 'var(--accent)' : 'var(--text-2)',
+              transition: 'background 0.2s, border-color 0.2s, color 0.15s',
+            }}
           >
             {interest}
-          </button>
+          </motion.button>
         ))}
-      </div>
+      </motion.div>
 
-      <button
-        onClick={() => selected.length > 0 && finish()}
-        className={`mt-8 w-full py-4 rounded-2xl font-semibold text-[15px] transition-all ${
-          selected.length > 0 ? 'bg-[#8B5CF6] text-white' : 'bg-[#1A1A1A] text-[#444]'
-        }`}
+      <motion.button
+        onClick={onFinish}
+        whileTap={{ scale: 0.94 }}
+        animate={{
+          background: picked.length > 0 ? 'var(--accent)' : 'var(--surface-2)',
+          color: picked.length > 0 ? '#fff' : 'var(--text-3)',
+          boxShadow: picked.length > 0 ? '0 6px 24px var(--accent-glow)' : 'none',
+        }}
+        transition={{ duration: 0.2 }}
+        className="w-full mt-6 flex items-center justify-center font-semibold text-[15px]"
+        style={{ height: 54, borderRadius: 999 }}
       >
         Start Exploring →
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   )
 }

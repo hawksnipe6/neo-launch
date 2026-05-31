@@ -1,23 +1,24 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Search, Bell } from 'lucide-react'
 import { projects } from '../data'
-import { TabBar, ProjectCard } from '../ui'
+import { TabBar, ProjectCard, listContainer, listItem, pageVariants } from '../ui'
 
 const TABS = ['For You', 'Trending', 'New', 'Categories']
 
 const CATEGORIES = [
-  { label: 'Hardware', emoji: '🔧', count: 24 },
-  { label: 'AI Tools', emoji: '🤖', count: 31 },
-  { label: 'Furniture', emoji: '🪑', count: 18 },
-  { label: 'Apps', emoji: '📱', count: 42 },
-  { label: 'Sustainability', emoji: '🌱', count: 15 },
-  { label: 'Consumer', emoji: '🛍️', count: 27 },
-  { label: 'Student', emoji: '🎓', count: 12 },
-  { label: 'Open Source', emoji: '⚙️', count: 9 },
+  { label: 'Hardware',      emoji: '🔧', count: 24, color: '#3B82F6' },
+  { label: 'AI Tools',      emoji: '🤖', count: 31, color: 'var(--accent)' },
+  { label: 'Furniture',     emoji: '🪑', count: 18, color: '#A78BFA' },
+  { label: 'Apps',          emoji: '📱', count: 42, color: '#22C55E' },
+  { label: 'Sustainability', emoji: '🌱', count: 15, color: '#10B981' },
+  { label: 'Consumer',      emoji: '🛍️', count: 27, color: 'var(--yellow)' },
+  { label: 'Student',       emoji: '🎓', count: 12, color: '#F43F5E' },
+  { label: 'Open Source',   emoji: '⚙️', count: 9,  color: '#737373' },
 ]
 
-function sortProjects(tab) {
+function sortedProjects(tab) {
   const p = [...projects]
   if (tab === 'Trending') return p.sort((a, b) => b.stats.upvotes - a.stats.upvotes)
   if (tab === 'New') return p.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
@@ -27,82 +28,167 @@ function sortProjects(tab) {
 export default function Explore() {
   const [tab, setTab] = useState('For You')
   const [filterCat, setFilterCat] = useState(null)
+  const [bellRing, setBellRing] = useState(false)
   const navigate = useNavigate()
 
-  const list = sortProjects(tab).filter(p => !filterCat || p.category === filterCat)
+  const list = sortedProjects(tab).filter(p => !filterCat || p.category === filterCat)
+
+  function handleBell() {
+    setBellRing(true)
+    setTimeout(() => setBellRing(false), 700)
+  }
 
   return (
-    <div className="flex flex-col h-full">
+    <motion.div
+      className="flex flex-col h-full"
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+    >
       {/* Header */}
-      <div className="bg-[#0A0A0A] pt-12 px-4 pb-2">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#8B5CF6] flex items-center justify-center">
-              <span className="text-white font-bold text-xs">N</span>
+      <div className="px-4 pt-14 pb-3" style={{ background: 'var(--bg)' }}>
+        <div className="flex items-center justify-between mb-4">
+          <motion.div
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.05 }}
+            className="flex items-center gap-2"
+          >
+            <div
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center font-bold text-[14px]"
+              style={{ background: 'var(--accent)', color: '#fff', boxShadow: '0 4px 14px var(--accent-glow)' }}
+            >
+              N
             </div>
-            <span className="text-white font-bold text-[17px] tracking-tight">NEO</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <button className="w-9 h-9 rounded-full bg-[#111] flex items-center justify-center border border-[#1E1E1E]">
-              <Search size={16} color="#737373" />
-            </button>
-            <button className="w-9 h-9 rounded-full bg-[#111] flex items-center justify-center border border-[#1E1E1E] relative">
-              <Bell size={16} color="#737373" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#8B5CF6] rounded-full" />
-            </button>
+            <span className="font-bold text-[18px] tracking-tight" style={{ color: 'var(--text)' }}>NEO</span>
+          </motion.div>
+
+          <div className="flex items-center gap-2">
+            <motion.button
+              whileTap={{ scale: 0.86 }}
+              className="w-10 h-10 rounded-full flex items-center justify-center"
+              style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+            >
+              <Search size={16} style={{ color: 'var(--text-3)' }} />
+            </motion.button>
+
+            <motion.button
+              whileTap={{ scale: 0.86 }}
+              onClick={handleBell}
+              className="w-10 h-10 rounded-full flex items-center justify-center relative"
+              style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+            >
+              <motion.div
+                animate={bellRing ? { rotate: [-12, 12, -10, 10, -6, 6, 0] } : {}}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+              >
+                <Bell size={16} style={{ color: 'var(--text-3)' }} />
+              </motion.div>
+              <motion.span
+                animate={bellRing ? { scale: [1, 1.6, 1] } : {}}
+                className="absolute top-2 right-2 w-2 h-2 rounded-full"
+                style={{ background: 'var(--accent)' }}
+              />
+            </motion.button>
           </div>
         </div>
       </div>
 
       <TabBar tabs={TABS} active={tab} onChange={t => { setTab(t); setFilterCat(null) }} />
 
-      <div className="page-content overflow-y-auto">
-        {tab === 'Categories' ? (
-          <div className="p-4 grid grid-cols-2 gap-3">
-            {CATEGORIES.map(c => (
-              <button
-                key={c.label}
-                onClick={() => { setTab('For You'); setFilterCat(c.label) }}
-                className="bg-[#111] border border-[#1E1E1E] rounded-2xl p-4 text-left active:scale-95 transition-transform"
-              >
-                <span className="text-2xl">{c.emoji}</span>
-                <p className="font-semibold text-[#F5F5F5] text-[14px] mt-2">{c.label}</p>
-                <p className="text-[#555] text-[12px] mt-0.5">{c.count} projects</p>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="p-4 space-y-4">
-            {filterCat && (
-              <div className="flex items-center gap-2">
-                <span className="text-[13px] text-[#737373]">Showing:</span>
-                <span className="text-[13px] font-medium text-[#8B5CF6] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
-                  {filterCat}
-                </span>
-                <button onClick={() => setFilterCat(null)} className="text-[13px] text-[#555] ml-auto">Clear</button>
-              </div>
-            )}
+      <div className="page-scroll overflow-y-auto">
+        <AnimatePresence mode="wait">
+          {tab === 'Categories' ? (
+            <motion.div
+              key="cats"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="p-4 grid grid-cols-2 gap-3"
+            >
+              {CATEGORIES.map((c, i) => (
+                <motion.button
+                  key={c.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.05, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => { setTab('For You'); setFilterCat(c.label) }}
+                  className="text-left p-4 rounded-[18px]"
+                  style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+                >
+                  <span className="text-[26px] block">{c.emoji}</span>
+                  <p className="font-semibold text-[14px] mt-2" style={{ color: 'var(--text)' }}>{c.label}</p>
+                  <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>{c.count} projects</p>
+                </motion.button>
+              ))}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={tab + filterCat}
+              className="p-4 space-y-4"
+              variants={listContainer}
+              initial="hidden"
+              animate="show"
+            >
+              {filterCat && (
+                <motion.div variants={listItem} className="flex items-center gap-2">
+                  <span className="text-[13px]" style={{ color: 'var(--text-3)' }}>Showing:</span>
+                  <span
+                    className="text-[13px] font-medium px-3 py-1 rounded-full"
+                    style={{ color: 'var(--accent)', background: 'var(--accent-dim)', border: '1px solid rgba(249,115,22,.2)' }}
+                  >
+                    {filterCat}
+                  </span>
+                  <button
+                    onClick={() => setFilterCat(null)}
+                    className="text-[13px] ml-auto font-medium"
+                    style={{ color: 'var(--yellow)' }}
+                  >
+                    Clear ✕
+                  </button>
+                </motion.div>
+              )}
 
-            {/* Launchpad promo strip */}
-            {tab === 'For You' && !filterCat && (
-              <button
-                onClick={() => navigate('/launchpad')}
-                className="w-full rounded-2xl p-4 flex items-center gap-3 border border-[#8B5CF6]/30 bg-[#8B5CF6]/8 active:scale-[0.98] transition-transform"
-                style={{ background: 'linear-gradient(135deg, #1e1b4b20, #4c1d9520)' }}
-              >
-                <span className="text-2xl">🚀</span>
-                <div className="text-left">
-                  <p className="text-[#A78BFA] font-semibold text-[13px]">Launchpad · Week 24 is live</p>
-                  <p className="text-[#555] text-[12px] mt-0.5">4 projects competing · Ends Friday</p>
-                </div>
-                <span className="ml-auto text-[#8B5CF6] text-lg">→</span>
-              </button>
-            )}
+              {/* Launchpad promo */}
+              {tab === 'For You' && !filterCat && (
+                <motion.button
+                  variants={listItem}
+                  onClick={() => navigate('/launchpad')}
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full p-4 rounded-[18px] flex items-center gap-3"
+                  style={{
+                    background: 'var(--accent-dim)',
+                    border: '1px solid rgba(249,115,22,.22)',
+                  }}
+                >
+                  <motion.span
+                    animate={{ y: [0, -3, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+                    className="text-[26px]"
+                  >
+                    🚀
+                  </motion.span>
+                  <div className="text-left">
+                    <p className="font-semibold text-[13px]" style={{ color: 'var(--accent)' }}>
+                      Launchpad · Week 24 is live
+                    </p>
+                    <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-3)' }}>
+                      4 projects competing · Ends Friday
+                    </p>
+                  </div>
+                  <span className="ml-auto text-[18px]" style={{ color: 'var(--accent)' }}>→</span>
+                </motion.button>
+              )}
 
-            {list.map(p => <ProjectCard key={p.id} project={p} />)}
-          </div>
-        )}
+              {list.map((p, i) => (
+                <ProjectCard key={p.id} project={p} index={i} />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+    </motion.div>
   )
 }

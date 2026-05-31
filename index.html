@@ -1,12 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>NEO — Launch Platform for Creators</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Post Grotesque (local install) → General Sans (web fallback) -->
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+    <style>
+      /* Use Post Grotesque if installed locally, otherwise General Sans */
+      @font-face {
+        font-family: 'Post Grotesque';
+        src: local('Post Grotesque'), local('PostGrotesque-Regular');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: 'Post Grotesque';
+        src: local('Post Grotesque Medium'), local('PostGrotesque-Medium');
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: 'Post Grotesque';
+        src: local('Post Grotesque SemiBold'), local('PostGrotesque-SemiBold');
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: 'Post Grotesque';
+        src: local('Post Grotesque Bold'), local('PostGrotesque-Bold');
+        font-weight: 700;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
